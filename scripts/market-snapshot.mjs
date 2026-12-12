@@ -78,8 +78,22 @@ async function pandaKeyword(page, keyword) {
   }
   await box.waitFor({ state: "visible", timeout: 30000 });
   await box.fill("");
-  await box.fill(keyword);
+  await box.click();
+  await box.type(keyword, { delay: 30 });
+  await box.evaluate((el) => el.dispatchEvent(new Event("input", { bubbles: true })));
   await box.press("Enter");
+  await sleep(1500);
+  if (!/\?q=|\/search\?/.test(page.url())) {
+    await page.keyboard.press("Enter");
+    await sleep(1200);
+  }
+  if (!/\?q=|\/search\?/.test(page.url())) {
+    const btn = page.getByRole("button", { name: /^search$/i });
+    if (await btn.count()) {
+      await btn.first().click({ timeout: 5000 }).catch(() => {});
+      await sleep(1200);
+    }
+  }
   try {
     await page.waitForSelector('a[href*="/product/"]', { timeout: 30000 });
   } catch (e) {
@@ -234,7 +248,7 @@ async function main() {
       panda.keywords.push(r);
       console.log(`panda  ${kw}: ${r.fetched}/${r.total} (${r.ms}ms)`);
     } catch (e) {
-      panda.errors.push({ keyword: kw, error: String(e).slice(0, 200) });
+      panda.errors.push({ keyword: kw, error: String(e).slice(0, 1200) });
       console.log(`panda  ${kw}: FAILED ${String(e).slice(0, 120)}`);
     }
     await sleep(800);
