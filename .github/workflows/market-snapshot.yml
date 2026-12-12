@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "0 */2 * * *"
   workflow_dispatch:
+    inputs:
+      keywords:
+        description: "كلمات للاختبار السريع (فاصلة بينهم). سيبه فاضي لكل القايمة."
+        required: false
+        default: ""
 
 concurrency:
   group: market-snapshot
@@ -57,6 +62,7 @@ jobs:
       - name: Run snapshot
         env:
           OUT_DIR: data
+          KEYWORDS: ${{ github.event.inputs.keywords }}
           APP_INGEST_URL: ${{ secrets.APP_INGEST_URL }}
           APP_INGEST_TOKEN: ${{ secrets.APP_INGEST_TOKEN }}
         run: node scripts/market-snapshot.mjs
