@@ -15,6 +15,7 @@ const KEYWORDS = [...new Set(
 
 const OUT_DIR = process.env.OUT_DIR || "data";
 const CLICKS = Number(process.env.LOAD_MORE_CLICKS || 3);
+const CARREFOUR_ON = String(process.env.CARREFOUR_ENABLED || "0") === "1";
 const PANDA_SOURCE = process.env.PANDA_BRANCH_SOURCE || "000054";
 const PANDA_LABEL = process.env.PANDA_BRANCH_LABEL || "المعادي";
 const LAT = process.env.CARREFOUR_LAT || "29.967909028696003";
@@ -79,7 +80,22 @@ async function pandaKeyword(page, keyword) {
   await box.fill("");
   await box.fill(keyword);
   await box.press("Enter");
-  await page.waitForSelector('a[href*="/product/"]', { timeout: 30000 });
+  try {
+    await page.waitForSelector('a[href*="/product/"]', { timeout: 30000 });
+  } catch (e) {
+    // تشخيص: ليه النتايج مظهرتش؟ (فرع مش متسجل / بحث مااتنفذش / صفحة تانية)
+    const diag = await page.evaluate(() => {
+      const t = document.body.innerText || "";
+      const m = t.match(/pickup-store|Pickup From[^\n]*|Sorry, No Results|No Results|\d+ results/i);
+      return { url: location.href, title: document.title, snippet: t.slice(0, 300), marker: m ? m[0] : "" };
+    });
+    const cookie = await page.context().cookies("https://www.panda.com.eg");
+    const ps = cookie.find((c) => c.name === "pickup-store");
+    throw new Error(
+      "panda-no-results | " +
+        JSON.stringify({ ...diag, pickupStore: ps ? ps.value.slice(0, 200) : "MISSING", cookies: cookie.length })
+    );
+  }
   await sleep(1500);
 
   for (let i = 0; i < CLICKS; i++) {
@@ -224,7 +240,8 @@ async function main() {
     await sleep(800);
   }
 
-  // --- كارفور (API من نفس المتصفح: الكوكيز تتولد من زيارة الصفحة) ---
+  // --- كارفور (API من نفس المتصفح) — مقفول افتراضيًا: Akamai بتمنع IP بتاع GitHub Actions ---
+  if (CARREFOUR_ON) {
   await page.goto("https://www.carrefouregypt.com/mafegy/en", { waitUntil: "domcontentloaded", timeout: 60000 });
   await sleep(3000);
 
@@ -242,15 +259,18 @@ async function main() {
     }
     await sleep(1000);
   }
+  }
 
   // كوكيز كارفور (للاستخدام من الـWorker لو مش مربوطة بـIP)
-  const cfCookies = (await context.cookies("https://www.carrefouregypt.com")).map((c) => ({
-    name: c.name,
-    value: c.value,
-    domain: c.domain,
-    path: c.path,
-    expires: c.expires,
-  }));
+  const cfCookies = CARREFOUR_ON
+    ? (await context.cookies("https://www.carrefouregypt.com")).map((c) => ({
+        name: c.name,
+        value: c.value,
+        domain: c.domain,
+        path: c.path,
+        expires: c.expires,
+      }))
+    : [];
 
   await browser.close();
 
