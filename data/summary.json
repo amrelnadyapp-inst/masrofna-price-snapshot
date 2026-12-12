@@ -1,18 +1,14 @@
 {
-  "startedAt": "2026-12-12T13:30:08.172Z",
-  "finishedAt": "2026-12-12T13:30:41.992Z",
-  "healthy": false,
-  "keywords": 1,
-  "zeroResultKeywords": [
-    "زيت"
-  ],
+  "startedAt": "2026-12-12T14:53:35.525Z",
+  "finishedAt": "2026-12-12T14:53:36.072Z",
+  "healthy": true,
+  "keywords": 0,
+  "zeroResultKeywords": [],
   "panda": {
     "branch": "المعادي",
     "ok": 0,
-    "failed": 1,
-    "failedKeywords": [
-      "زيت"
-    ],
+    "failed": 0,
+    "failedKeywords": [],
     "items": 0
   },
   "carrefour": {
