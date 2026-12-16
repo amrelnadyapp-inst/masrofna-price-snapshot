@@ -64,7 +64,7 @@ jobs:
           OUT_DIR: data
           # الإدخال اليدوي لو موجود، وإلا القايمة اللي فوق — من غير السطر ده الـcron بيشتغل بقايمة فاضية
           KEYWORDS: ${{ github.event.inputs.keywords || env.KEYWORDS }}
-          CARREFOUR_ENABLED: "1"
+          CARREFOUR_ENABLED: "0"   # كارفور بيحجب IPs جيتهاب (Akamai) — بنسحبه من المتصفح عندنا
           APP_INGEST_URL: ${{ secrets.APP_INGEST_URL }}
           APP_INGEST_TOKEN: ${{ secrets.APP_INGEST_TOKEN }}
         run: node scripts/market-snapshot.mjs
