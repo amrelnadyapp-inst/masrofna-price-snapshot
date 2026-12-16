@@ -9,7 +9,7 @@ name: market-price-snapshot
 
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "0 6 * * *"   # مرة واحدة في اليوم: GitHub IPs محجوبة عند بنده وكارفور، فالتشغيل المتكرر مش بيفيد
   workflow_dispatch:
     inputs:
       keywords:
