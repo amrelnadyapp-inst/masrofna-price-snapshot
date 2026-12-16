@@ -62,7 +62,9 @@ jobs:
       - name: Run snapshot
         env:
           OUT_DIR: data
-          KEYWORDS: ${{ github.event.inputs.keywords }}
+          # الإدخال اليدوي لو موجود، وإلا القايمة اللي فوق — من غير السطر ده الـcron بيشتغل بقايمة فاضية
+          KEYWORDS: ${{ github.event.inputs.keywords || env.KEYWORDS }}
+          CARREFOUR_ENABLED: "1"
           APP_INGEST_URL: ${{ secrets.APP_INGEST_URL }}
           APP_INGEST_TOKEN: ${{ secrets.APP_INGEST_TOKEN }}
         run: node scripts/market-snapshot.mjs
