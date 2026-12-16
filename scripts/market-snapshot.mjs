@@ -80,9 +80,33 @@ async function pandaKeyword(page, keyword) {
   await box.fill("");
   await box.click();
   await box.type(keyword, { delay: 30 });
-  await box.evaluate((el) => el.dispatchEvent(new Event("input", { bubbles: true })));
-  await box.press("Enter");
-  await sleep(1500);
+  // الموقع React ومابياخدش الكتابة إلا بالـnative setter + submit الفورم (Enter لوحده بيروح /search من غير q)
+  await box.evaluate((el) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+    setter.call(el, el.value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    const f = el.closest("form");
+    if (f && f.requestSubmit) f.requestSubmit();
+  });
+  await sleep(2500);
+  if (!/\?q=/.test(page.url())) {
+    await page.goto("https://www.panda.com.eg/en", { waitUntil: "domcontentloaded", timeout: 60000 });
+    const box2 = page.locator('input[type="search"]').first();
+    await box2.waitFor({ state: "visible", timeout: 30000 });
+    await box2.fill(keyword);
+    await box2.evaluate((el) => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+      setter.call(el, el.value);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      const f = el.closest("form");
+      if (f && f.requestSubmit) f.requestSubmit();
+    });
+    await sleep(2500);
+  }
+  if (!/\?q=|\/search\?/.test(page.url())) {
+    await page.keyboard.press("Enter");
+    await sleep(1200);
+  }
   if (!/\?q=|\/search\?/.test(page.url())) {
     await page.keyboard.press("Enter");
     await sleep(1200);
